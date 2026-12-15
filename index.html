@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>КиберЩит — Тренажер цифровой безопасности</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="page-wrapper">
+        <header>
+            <div class="logo" onclick="exitToMenu()">CyberShield <span>by Терабайт</span></div>
+
+            <div class="hud">
+                <div class="hud-item">Уровень: <b id="level-num">—</b></div>
+                <div class="hud-item">Очки: <b id="score">0</b></div>
+            </div>
+        </header>
+        <section id="start-screen" class="screen active">
+            <div class="hero-section">
+                <div class="title-banner">
+                    <h1>CyberShield</h1>
+                    <p class="subtitle">Интерактивный симулятор защиты от кибермошенников</p>
+                </div>
+                <div class="work-desc">
+                    <p>Тренируйся распознавать обман в реальных условиях: находи <b>подозрительные улики кликом</b> прямо в сообщениях и принимай верные решения, пока тикает таймер стресса.</p>
+                </div>
+                                <div class="tools-hero-row">
+                    <button class="hero-tool-btn" onclick="openToolModal('text-modal')">
+                        <svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        <span>
+                            <b>Проверка сообщения</b>
+                            <small>Анализ текста на риск и обман</small>
+                        </span>
+                    </button>
+
+                    <a href="#scenarios-anchor" class="scroll-arrow" title="К сценариям">↓</a>
+
+                    <button class="hero-tool-btn" onclick="openToolModal('phone-modal')">
+                        <svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/><line x1="18" y1="2" x2="22" y2="6"/><line x1="22" y1="2" x2="18" y2="6"/></svg>
+                        <span>
+                            <b>Проверка номера</b>
+                            <small>Определить спам или мошенников</small>
+                        </span>
+                    </button>
+
+                    <button class="hero-tool-btn" onclick="openTrapBuilder()">
+                        <svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                        </svg>
+                        <span>
+                            <b>Конструктор ловушек</b>
+                            <small>Создать уровень по ссылке</small>
+                        </span>
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div class="profile-bar" id="scenarios-anchor">
+                <div class="profile-left">
+                    <div class="profile-avatar" id="profile-avatar" onclick="changeAvatar()" title="Нажми, чтобы сменить аватар">🦸‍♂️</div>
+                    <div class="profile-info">
+                        <div class="name-row">
+                            <h3 id="profile-name">Агент NorthWard</h3>
+                            <button class="edit-name-btn" onclick="editProfileName()" title="Изменить имя">✏️</button>
+                            <button class="edit-name-btn" onclick="resetProfile()" title="Сбросить прогресс">🔄</button>
+
+                        </div>
+                        <p>Звание: <b id="profile-rank">🌿 Новобранец сети</b></p>
+                        <p>Общий счет: <b id="total-score-display">0</b> очков · Пройдено модулей: <b id="completed-count">0 / 9</b></p>
+                        <div class="xp-track">
+                            <div id="xp-fill" class="xp-fill"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="profile-badges">
+                    <span class="badges-title">Полученные значки:</span>
+                    <div id="badges-container" class="badges-list">
+                        <span class="empty-badge">Пока нет наград — пройди первый сценарий!</span>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="zigzag-list">
+                <div class="zigzag-row reveal-card">
+                    <button class="big-scenario-btn" onclick="startScenario('messengers')">
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+
+                        <b>Мессенджеры и взлом</b>
+                    </button>
+                    <div class="scenario-text">
+                        <h3>Атаки через соцсети и чаты</h3>
+                        <p>Фейковые сообщения от руководства школы, взломанные аккаунты друзей и просьбы срочно перевести деньги. Научись проверять собеседника за секунды.</p>
+                    </div>
+                </div>
+                <div class="zigzag-row reverse reveal-card">
+                    <button class="big-scenario-btn" onclick="startScenario('banks')">
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg>
+
+                        <b>Банки и Госуслуги</b>
+                    </button>
+                    <div class="scenario-text">
+                        <h3>Фишинг и телефонные звонки</h3>
+                        <p>Поддельные ссылки на порталы, звонки о «блокировке сим-карты» и выманивание кодов из СМС. Защити свои счета и личные данные.</p>
+                    </div>
+                </div>
+
+                <div class="zigzag-row reveal-card">
+                    <button class="big-scenario-btn" onclick="startScenario('shopping')">
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+
+                        <b>Подарки и покупки</b>
+                    </button>
+                    <div class="scenario-text">
+                        <h3>Ловушки на досках объявлений</h3>
+                        <p>Фейковые розыгрыши призов, поддельные ссылки «безопасной сделки» и кража игровых аккаунтов. Не дай сыграть на азарте.</p>
+                    </div>
+                </div>
+
+                <div class="zigzag-row reverse reveal-card">
+                    <button class="big-scenario-btn" onclick="startScenario('gaming')">
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15" cy="13" r="1"/><circle cx="18" cy="11" r="1"/></svg>
+
+                        <b>Игры и киберспорт</b>
+                    </button>
+                    <div class="scenario-text">
+                        <h3>Кража скинов и аккаунтов</h3>
+                        <p>Бесплатные рулетки, фейковые турниры CS2/Roblox и трояны под видом читов или модов.</p>
+                    </div>
+                </div>
+
+                <div class="zigzag-row reveal-card">
+                    <button class="big-scenario-btn" onclick="startScenario('jobs')">
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+
+                        <b>Легкий заработок</b>
+                    </button>
+                    <div class="scenario-text">
+                        <h3>Фейковые вакансии для школьников</h3>
+                        <p>Оплата за «лайки на маркетплейсах», вербовка в дропперы и требование внести залог за работу.</p>
+                    </div>
+                </div>
+
+
+                <div class="zigzag-row reverse reveal-card">
+                    <button class="big-scenario-btn" onclick="startScenario('qr_wifi')">
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 19h2v2h-2zM19 14h2v2h-2z"/></svg>
+
+                        <b>QR-коды и Wi-Fi</b>
+                    </button>
+                    <div class="scenario-text">
+                        <h3>Угрозы в кафе и на улице</h3>
+                        <p>Поддельные наклейки QR на самокатах, открытые сети без пароля и фейковые зарядные станции.</p>
+                    </div>
+                </div>
+
+
+                <div class="zigzag-row reveal-card">
+                    <button class="big-scenario-btn" onclick="startScenario('deepfakes')">
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+
+                        <b>Дипфейки и ИИ-голос</b>
+                    </button>
+                    <div class="scenario-text">
+                        <h3>Подделка голоса и видеокружков</h3>
+                        <p>Когда мошенники копируют голос родителей или друзей с помощью нейросетей и просят помощи.</p>
+                    </div>
+                </div>
+
+
+                <div class="zigzag-row reverse reveal-card">
+                    <button class="big-scenario-btn" onclick="startScenario('delivery')">
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+
+                        <b>Посылки и маркетплейсы</b>
+                    </button>
+                    <div class="scenario-text">
+                        <h3>Ложные уведомления о доставке</h3>
+                        <p>СМС о «таможенной пошлине в 15 рублей», фейковые курьеры и клоны известных магазинов.</p>
+                    </div>
+                </div>
+
+                <div class="zigzag-row reveal-card">
+                    <button class="big-scenario-btn" onclick="startScenario('social')">
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+
+                        <b>Шантаж и приватность</b>
+                    </button>
+                    <div class="scenario-text">
+                        <h3>Защита личных фото и переписок</h3>
+                        <p>Угрозы «слить переписку», фейковые боты «кто смотрел мою страницу» и защита паролей.</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+            <section id="game-screen" class="screen">
+        <div class="top-controls">
+            <button class="exit-btn" onclick="exitToMenu()">← На главную</button>
+            <button class="exit-btn" id="back-to-modes-btn" style="display: none; margin-left: 10px;" onclick="resetToModesHub()">↺ Сменить режим</button>
+        </div>
+
+        <!-- 1. ЭКРАН ВЫБОРА ИЗ 3 РЕЖИМОВ (ШАХМАТНАЯ СЕТКА) -->
+        <div id="modes-hub" class="modes-hub-section">
+            <h2 style="text-align: center; color: #38bdf8; margin-bottom: 6px;">Выберите режим тренировки</h2>
+            <p style="text-align: center; color: #94a3b8; margin-bottom: 24px; font-size: 14px;">Отработайте выбранный сценарий с трех разных сторон</p>
+
+            <div class="zigzag-grid">
+                <!-- РЯД 1: Текст слева, рисунок справа -->
+                <div class="zigzag-card">
+                    <span class="mode-badge">Режим 1 · Внимательность</span>
+                    <h3>Поиск улик в сообщении</h3>
+                    <p>Изучите переписку на экране смартфона, найдите все подозрительные фразы, ссылки и уловки за отведенное время.</p>
+                    <button class="big-btn" onclick="selectTrainingMode('clues')">Выбрать режим 1</button>
+                </div>
+                <div class="zigzag-visual visual-1">
+                    <svg class="mode-svg-icon" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                    <line x1="12" y1="18" x2="12.01" y2="18"></line>
+                    <circle cx="11" cy="10" r="3"></circle>
+                    <line x1="15" y1="14" x2="13.2" y2="12.2"></line>
+                    </svg>
+                    <span>Режим детектива</span>
+                </div>
+
+
+                <!-- РЯД 2: Рисунок слева, текст справа -->
+                <div class="zigzag-visual visual-2">
+                    <svg class="mode-svg-icon" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                    <path d="M12 8v4"></path>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                <span>Живой диалог</span>
+                </div>
+
+                <div class="zigzag-card">
+                    <span class="mode-badge">Режим 2 · Психология</span>
+                    <h3>Разговор с мошенником</h3>
+                    <p>Отвечайте злоумышленнику в реальном времени. Следите за шкалой риска и научитесь сбивать мошенников с толку.</p>
+                    <button class="big-btn" onclick="selectTrainingMode('dialogue')">Выбрать режим 2</button>
+                </div>
+
+                <!-- РЯД 3: Текст слева, рисунок справа -->
+                <div class="zigzag-card">
+                    <span class="mode-badge">Режим 3 · Обратный взгляд</span>
+                    <h3>Стать мошенником</h3>
+                    <p>Встаньте на сторону злоумышленника и попробуйте выбрать уловку. Поняв логику обмана изнутри, вы никогда не попадетесь.</p>
+                    <button class="big-btn" style="background: linear-gradient(135deg, #ef4444, #b91c1c);" onclick="selectTrainingMode('scammer')">Выбрать режим 3</button>
+                </div>
+                <div class="zigzag-visual visual-3">
+                    <svg class="mode-svg-icon" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    <line x1="9" y1="9" x2="9.01" y2="9"></line>
+                    <line x1="15" y1="9" x2="15.01" y2="9"></line>
+                    <path d="M9 15c.83-.67 2-1 3-1s2.17.33 3 1"></path>
+                    </svg>
+                    <span>Анти-симулятор</span>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- 2. ТРЕНАЖЕР ДЛЯ РЕЖИМОВ 2 И 3 (ДИАЛОГ / РЕЖИМ МОШЕННИКА) -->
+        <div id="standalone-trainer-box" class="dialogue-box" style="display: none; max-width: 750px; margin: 20px auto;">
+            <h3 id="trainer-mode-title" style="color: #38bdf8; margin-bottom: 12px;">Тренировка</h3>
+            <div id="edu-interactive-area"></div>
+        </div>
+
+        <!-- 3. СТАНДАРТНЫЙ РЕЖИМ 1 (СМАРТФОН И ПОИСК УЛИК) -->
+        <div class="game-layout" id="clues-gameplay-box" style="display: none;">
+            <div class="phone-frame">
+                <div class="phone-notch"></div>
+                <div class="phone-header">
+                    <div>
+                        <div class="sender-name" id="sender-name">Отправитель</div>
+                        <div class="sender-sub" id="sender-sub">контакт</div>
+                    </div>
+                    <div class="timer-badge" id="timer">⏱ 120с</div>
+                </div>
+                <div class="chat-area">
+                    <div class="clues-counter">Найдено улик: <b id="clues-found">0</b> из <b id="clues-total">2</b></div>
+                    <div class="message-bubble" id="message-box"></div>
+                    <p class="clue-hint">👆 Нажимай на подозрительные слова или ссылки в сообщении!</p>
+                </div>
+            </div>
+
+            <div class="action-panel">
+                <h3>Шаг 1: Найди все улики в сообщении</h3>
+                <div id="found-clues-list" class="clues-log"></div>
+
+                <h3>Шаг 2: Выбери твоё действие</h3>
+                <div id="choices-box" class="choices-list"></div>
+            </div>
+        </div>
+    </section>
+
+
+        <section id="feedback-screen" class="screen">
+            <div class="feedback-card">
+                <div id="feedback-icon" class="fb-icon">✅</div>
+                <h2 id="feedback-title">Угроза нейтрализована!</h2>
+                <p id="feedback-text" class="fb-desc"></p>
+                <div class="trick-box">
+                    <b>Какую уловку использовали мошенники:</b>
+                    <p id="trick-explanation"></p>
+                </div>
+                <div class="result-actions">
+                    <button class="secondary-btn" onclick="exitToMenu()">На главную</button>
+                    <button class="big-btn" id="next-btn" onclick="nextLevel()">Следующий уровень →</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="result-screen" class="screen">
+            <div class="feedback-card">
+                <h2>Сценарий пройден!</h2>
+                <div class="final-score" id="final-score">0 / 200</div>
+                <div class="rank-badge" id="final-rank">Кибер-Защитник</div>
+                <p id="final-summary" class="fb-desc"></p>
+                <div class="result-actions">
+                    <button class="big-btn" onclick="exitToMenu()">Выбрать другой сценарий</button>
+                    <button class="secondary-btn" onclick="restartScenario()">Пройти еще раз</button>
+                </div>
+            </div>
+        </section>
+    </div>
+    <div id="text-modal" class="tool-modal">
+        <div class="tool-modal-box">
+            <div class="modal-top">
+                <h3>Сканер подозрительных сообщений</h3>
+                <button class="close-modal-btn" onclick="closeToolModal('text-modal')">✕</button>
+            </div>
+            <p class="modal-sub">Вставьте текст СМС или сообщения из мессенджера (например: <i>«Привет, срочно переведи 1000р на карту, код из смс не говори»</i>):</p>
+            <textarea id="scam-text-input" rows="4" placeholder="Введите или вставьте текст сообщения сюда..."></textarea>
+            <button class="big-btn" style="width: 100%;" onclick="analyzeText()">Проверить безопасность</button>
+            <div id="text-result-box" class="scan-result" style="display: none;"></div>
+        </div>
+    </div>
+
+    <div id="phone-modal" class="tool-modal">
+        <div class="tool-modal-box">
+            <div class="modal-top">
+                <h3>Анти-Спам проверка номера</h3>
+                <button class="close-modal-btn" onclick="closeToolModal('phone-modal')">✕</button>
+            </div>
+            <p class="modal-sub">Введите номер звонившего (тестовые спам-номера для жюри: <b>+7 999 482-11-04</b>, <b>+7 900 123-45-67</b>, <b>8 800 555-35-35</b>):</p>
+            <input type="text" id="phone-input" class="modal-input" placeholder="+7 (999) 000-00-00">
+            <button class="big-btn" style="width: 100%;" onclick="analyzePhone()">Проверить номер</button>
+            <div id="phone-result-box" class="scan-result" style="display: none;"></div>
+        </div>
+    </div>
+<!-- Модальное окно: Конструктор ловушек по ссылке -->
+<div id="trap-builder-modal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.85); z-index: 9999; justify-content: center; align-items: center; padding: 15px;">
+
+    <div class="tool-modal-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <h3 style="color: #38bdf8; margin: 0;">Конструктор своей ловушки</h3>
+            <button onclick="closeTrapBuilder()" style="background: none; border: none; color: #94a3b8; font-size: 22px; cursor: pointer;">&times;</button>
+        </div>
+        <p style="font-size: 13.5px; color: #94a3b8; margin-bottom: 14px; text-align: left;">
+            Придумайте сообщение от имени мошенника, укажите главную улику (опасное слово) и отправьте ссылку другу.
+        </p>
+
+        <div style="display: flex; flex-direction: column; gap: 10px; text-align: left;">
+            <input type="text" id="trap-sender" placeholder="Отправитель (напр. Директор школы или Служба доставки)">
+            <textarea id="trap-text" rows="3" placeholder="Текст сообщения (напр. Срочно переведи 2000р, код из смс никому не говори)"></textarea>
+            <input type="text" id="trap-clue" placeholder="Какое слово/фразу нужно найти (напр. код из смс)">
+            <input type="text" id="trap-reason" placeholder="Объяснение, почему это обман (покажется при клике)">
+            <button class="big-btn" onclick="generateTrapLink()">Создать ссылку для друга</button>
+        </div>
+
+        <div id="trap-link-result" style="display: none; margin-top: 16px; background: #0f172a; padding: 14px; border-radius: 12px; border: 1px solid #38bdf8; text-align: left;">
+            <div style="color: #22c55e; font-weight: 700; font-size: 13.5px; margin-bottom: 6px;">Ссылка готова! Отправьте её другу или откройте для проверки:</div>
+            <input type="text" id="generated-trap-url" readonly style="width: 100%; font-size: 12px; margin-bottom: 10px; color: #38bdf8;">
+            <div style="display: flex; gap: 10px;">
+                <button class="edu-mode-btn active-blue" style="flex: 1;" onclick="copyTrapLink()">Скопировать ссылку</button>
+                <button class="edu-mode-btn" style="flex: 1; border-color: #22c55e; color: #22c55e;" onclick="launchCustomTrapNow()">Запустить сейчас</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <script src="script.js"></script>
+</body>
+</html>
