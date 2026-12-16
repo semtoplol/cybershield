@@ -707,7 +707,7 @@ function analyzeText() {
         verdict = "ПОДОЗРИТЕЛЬНОЕ СООБЩЕНИЕ. Будьте осторожны и перепроверьте информацию.";
     }
 
-    // Если уровень безопасности равен или ниже 75% — формируем инструкцию, что делать сейчас
+
     if (safetyPercent <= 75) {
         actionGuide = `
             <div style="margin-top: 14px; background: rgba(56, 189, 248, 0.1); border-left: 4px solid ${color}; padding: 12px 14px; border-radius: 8px; text-align: left;">
@@ -769,7 +769,7 @@ function analyzePhone() {
     let details = "";
     let iconSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2" style="vertical-align: middle; margin-right: 6px;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>`;
 
-    // 1. Проверка коротких сервисных номеров (3-4 цифры)
+
     if (digits.length === 3 || digits.length === 4) {
         if (shortSafe[digits]) {
             safetyPercent = 90;
@@ -783,7 +783,7 @@ function analyzePhone() {
             iconSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#eab308" stroke-width="2" style="vertical-align: middle; margin-right: 6px;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`;
         }
     }
-    // 2. Проверка иностранных номеров (например, +375 Беларусь и др.)
+
     else if (rawPhone.startsWith('+') && !rawPhone.startsWith('+7') && digits.length >= 10) {
         safetyPercent = 45;
         color = "#eab308";
@@ -791,13 +791,13 @@ function analyzePhone() {
         details = `Номер <b>${rawPhone}</b> зарегистрирован за пределами РФ. Сотрудники российских банков, полиции и Госуслуг <b>никогда</b> не звонят с иностранных номеров.`;
         iconSvg = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#eab308" stroke-width="2" style="vertical-align: middle; margin-right: 6px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>`;
     }
-    // 3. Проверка российских номеров (11 цифр на 7 или 8)
+
     else if (digits.length === 11 && (digits.startsWith('7') || digits.startsWith('8'))) {
         const norm = '7' + digits.slice(1);
         const prefix = norm.slice(1, 4);
         const virtualPools = ['900', '958', '991', '995', '996', '999'];
         const cityPools = ['495', '499', '812', '800'];
-        const hasRepeats = /(\d)\1{3,}/.test(norm.slice(4)); // 4+ одинаковых цифры подряд в номере
+        const hasRepeats = /(\d)\1{3,}/.test(norm.slice(4));
 
         if (trustedNumbers[norm]) {
             safetyPercent = 98;
@@ -825,7 +825,7 @@ function analyzePhone() {
             details = `Номер <b>${rawPhone}</b> относится к стандартному мобильному пулу и не числится в базах спама.`;
         }
     }
-    // 4. Некорректный ввод
+
     else {
         resBox.style.display = 'block';
         resBox.innerHTML = `
@@ -1392,7 +1392,7 @@ function selectTrainingMode(mode) {
         renderScammerRoleStep();
     }
 }
-// --- КОНСТРУКТОР ЛОВУШЕК СО ССЫЛКОЙ ДЛЯ ДРУГА (БЕЗ СЕРВЕРА) ---
+
 
 function openTrapBuilder() {
     document.getElementById('trap-builder-modal').style.display = 'flex';
@@ -1403,7 +1403,6 @@ function closeTrapBuilder() {
     document.getElementById('trap-builder-modal').style.display = 'none';
 }
 
-// Безопасное кодирование русского текста в URL-safe Base64
 function encodeBase64Unicode(str) {
     const base64 = btoa(encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, (_, p1) => String.fromCharCode('0x' + p1)));
     return base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -1459,11 +1458,10 @@ function launchCustomTrapNow() {
     }
 }
 
-// Запуск пользовательского сценария на экране смартфона
+
 function startCustomTrapScenario(trapData) {
     showScreen('game-screen');
 
-    // Сразу открываем экран смартфона (Режим 1), минуя сетку выбора
     const hub = document.getElementById('modes-hub');
     const trainerBox = document.getElementById('standalone-trainer-box');
     const cluesBox = document.getElementById('clues-gameplay-box');
@@ -1495,7 +1493,7 @@ function startCustomTrapScenario(trapData) {
 
 
 
-    // Подсвечиваем кликабельную улику в тексте
+
     const regex = new RegExp(`(${trapData.clue.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'i');
     const htmlMessage = trapData.text.replace(regex, `<span class="clue-word" onclick="revealCustomClue(this, '${trapData.reason.replace(/'/g, "\\'")}')">$1</span>`);
 
@@ -1519,7 +1517,6 @@ function revealCustomClue(el, reason) {
     `;
 }
 
-// Автоматическая проверка: открыли ли сайт по ссылке от друга (?trap=...)
 window.addEventListener('DOMContentLoaded', () => {
     const params = new URLSearchParams(window.location.search);
     const trapParam = params.get('trap');
